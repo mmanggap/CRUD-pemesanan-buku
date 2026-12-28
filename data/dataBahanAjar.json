@@ -1,0 +1,180 @@
+{
+  "upbjjList": [
+    "Jakarta",
+    "Bandung",
+    "Yogyakarta",
+    "Semarang",
+    "Surabaya",
+    "Denpasar"
+  ],
+  "kategoriList": [
+    "Matematika",
+    "IPA",
+    "IPS",
+    "Bahasa",
+    "Teknik",
+    "Administrasi"
+  ],
+  "paketList": [
+    {
+      "kode": "PKT-001",
+      "nama": "Paket Semester Gasal",
+      "isi": [
+        "Pengantar Sistem Informasi",
+        "Pemrograman Web",
+        "Basis Data"
+      ],
+      "harga": 375000,
+      "upbjj": "Jakarta"
+    },
+    {
+      "kode": "PKT-002",
+      "nama": "Paket Semester Genap",
+      "isi": [
+        "Struktur Data",
+        "Algoritma",
+        "Jaringan Komputer"
+      ],
+      "harga": 425000,
+      "upbjj": "Bandung"
+    },
+    {
+      "kode": "PKT-003",
+      "nama": "Paket Mandiri",
+      "isi": [
+        "Statistika Dasar",
+        "Kalkulus",
+        "Aljabar Linear"
+      ],
+      "harga": 490000,
+      "upbjj": "Surabaya"
+    }
+  ],
+  "stockList": [
+    {
+      "id": 1,
+      "kode": "MKU101",
+      "judul": "Pengantar Sistem Informasi",
+      "kategori": "Teknik",
+      "upbjj": "Jakarta",
+      "lokasiRak": "Rak A1",
+      "harga": 95000,
+      "qty": 20,
+      "safety": 10,
+      "catatanHTML": "<strong>Aman</strong> untuk distribusi rutin."
+    },
+    {
+      "id": 2,
+      "kode": "MAT210",
+      "judul": "Kalkulus",
+      "kategori": "Matematika",
+      "upbjj": "Bandung",
+      "lokasiRak": "Rak B3",
+      "harga": 110000,
+      "qty": 8,
+      "safety": 12,
+      "catatanHTML": "Perlu <em>re-order</em> segera."
+    },
+    {
+      "id": 3,
+      "kode": "IPA120",
+      "judul": "Statistika Dasar",
+      "kategori": "IPA",
+      "upbjj": "Yogyakarta",
+      "lokasiRak": "Rak C2",
+      "harga": 87000,
+      "qty": 0,
+      "safety": 8,
+      "catatanHTML": "Stok <span style='color:red;'>kosong</span>."
+    },
+    {
+      "id": 4,
+      "kode": "BJ305",
+      "judul": "Pemrograman Web",
+      "kategori": "Teknik",
+      "upbjj": "Surabaya",
+      "lokasiRak": "Rak D5",
+      "harga": 125000,
+      "qty": 14,
+      "safety": 12,
+      "catatanHTML": "Cukup aman, monitor berkala."
+    },
+    {
+      "id": 5,
+      "kode": "IPS220",
+      "judul": "Ekonomi Mikro",
+      "kategori": "IPS",
+      "upbjj": "Denpasar",
+      "lokasiRak": "Rak E1",
+      "harga": 99000,
+      "qty": 5,
+      "safety": 6,
+      "catatanHTML": "Menipis, siapkan pengiriman ulang."
+    }
+  ],
+  "trackingList": [
+    {
+      "id": 1,
+      "doNo": "DO2026-001",
+      "nim": "23123456",
+      "nama": "Alya Putri",
+      "ekspedisi": "JNE Regular",
+      "paketCode": "PKT-001",
+      "paketNama": "Paket Semester Gasal",
+      "paketIsi": [
+        "Pengantar Sistem Informasi",
+        "Pemrograman Web",
+        "Basis Data"
+      ],
+      "tanggalKirim": "2026-06-01",
+      "totalHarga": 375000,
+      "progress": [
+        {
+          "waktu": "2026-06-01 08:10",
+          "keterangan": "Paket disiapkan di gudang."
+        },
+        {
+          "waktu": "2026-06-01 12:35",
+          "keterangan": "Diserahkan ke kurir."
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "doNo": "DO2026-002",
+      "nim": "23123457",
+      "nama": "Bima Saputra",
+      "ekspedisi": "JNE Express",
+      "paketCode": "PKT-002",
+      "paketNama": "Paket Semester Genap",
+      "paketIsi": [
+        "Struktur Data",
+        "Algoritma",
+        "Jaringan Komputer"
+      ],
+      "tanggalKirim": "2026-06-03",
+      "totalHarga": 425000,
+      "progress": [
+        {
+          "waktu": "2026-06-03 09:00",
+          "keterangan": "Order diterima."
+        }
+      ]
+    }
+  ],
+  "orderList": [
+    {
+      "id": 1,
+      "orderNo": "ORD2026-001",
+      "nama": "Citra Wulandari",
+      "nim": "22110011",
+      "paketCode": "PKT-003",
+      "paketNama": "Paket Mandiri",
+      "qty": 2,
+      "alamat": "Jl. Merdeka 10",
+      "notes": "Antar siang hari",
+      "status": "Menunggu",
+      "createdAt": "2026-06-10 11:15"
+    }
+  ]
+}

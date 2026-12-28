@@ -1,0 +1,7 @@
+<div class="tooltip-wrap" @mouseenter="showTip = true" @mouseleave="showTip = false">
+  <span :class="['badge', statusInfo.className]">
+    <span aria-hidden="true" v-text="statusInfo.icon"></span>
+    <span v-text="statusInfo.label"></span>
+  </span>
+  <div v-show="showTip" class="tooltip-box" v-html="item.catatanHTML || '<em>Catatan belum tersedia.</em>'"></div>
+</div>

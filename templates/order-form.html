@@ -1,0 +1,93 @@
+<div class="split">
+  <div class="card">
+    <h2 class="card-title">Order Baru</h2>
+
+    <div class="helper-box" style="margin-bottom:14px;">
+      Form order baru.
+    </div>
+
+    <form @submit.prevent="createOrder">
+      <div class="stack">
+        <div>
+          <label>Nomor Order (otomatis)</label>
+          <input :value="nextOrderNo" type="text" disabled>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label>Nama Pemesan</label>
+            <input v-model.trim="form.nama" type="text" placeholder="Nama pemesan" @keyup.enter="createOrder">
+          </div>
+          <div>
+            <label>NIM</label>
+            <input v-model.trim="form.nim" type="text" placeholder="NIM" @keyup.enter="createOrder">
+          </div>
+        </div>
+        <div>
+          <label>Paket</label>
+          <select v-model="form.paketCode">
+            <option value="">Pilih paket</option>
+            <option v-for="(pkt, idx) in packages" :key="'order-pkt-' + idx" :value="pkt.kode">{{ pkt.kode }} - {{ pkt.nama }}</option>
+          </select>
+        </div>
+        <div>
+          <label>Jumlah Paket</label>
+          <input v-model.number="form.qty" type="number" min="1" step="1" placeholder="1" @keyup.enter="createOrder">
+        </div>
+        <div>
+          <label>Alamat Pengiriman</label>
+          <textarea v-model.trim="form.alamat" rows="3" placeholder="Alamat lengkap"></textarea>
+        </div>
+        <div>
+          <label>Catatan</label>
+          <textarea v-model.trim="form.notes" rows="2" placeholder="Catatan tambahan"></textarea>
+        </div>
+
+        <div class="row-actions">
+          <button type="submit" class="btn btn-success">Simpan Order</button>
+          <button type="button" class="btn btn-light" @click="resetForm">Reset</button>
+        </div>
+
+        <div class="helper-box" v-if="selectedPackage">
+          <strong>Paket dipilih:</strong> {{ selectedPackage.kode }} - {{ selectedPackage.nama }}<br>
+          Harga paket: {{ formatCurrency(selectedPackage.harga) }}<br>
+          Estimasi total: {{ formatCurrency((selectedPackage.harga || 0) * (form.qty || 0)) }}
+        </div>
+
+        <p v-if="formError" style="color: var(--danger); font-weight:700; margin:0;">{{ formError }}</p>
+      </div>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2 class="card-title">Daftar Order Tersimpan</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Order</th>
+            <th>Nama / NIM</th>
+            <th>Paket</th>
+            <th>Qty</th>
+            <th>Alamat</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="item in orderItems" :key="item.id">
+            <td>{{ item.orderNo }}<br><span class="small-muted">{{ item.createdAt }}</span></td>
+            <td>{{ item.nama }}<br><span class="small-muted">{{ item.nim }}</span></td>
+            <td>{{ item.paketCode }}<br><span class="small-muted">{{ item.paketNama }}</span></td>
+            <td>{{ item.qty }}</td>
+            <td>{{ item.alamat }}</td>
+            <td>
+              <span class="badge warning">{{ item.status }}</span>
+            </td>
+          </tr>
+          <tr v-if="orderItems.length === 0">
+            <td colspan="6" class="muted-empty">Belum ada order tersimpan.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

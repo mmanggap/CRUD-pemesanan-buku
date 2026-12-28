@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistem Pemesanan Bahan Ajar - Vue.js</title>
+  <link rel="stylesheet" href="./assets/css/style.css">
+</head>
+<body>
+
+  <!-- tempat seluruh aplikasi vue di render -->
+  <div id="app">
+    <div class="app-shell">
+      <header class="app-header app-header-brand">
+
+        <!-- menampilkan gambar icon -->
+        <img class="app-logo" src="./assets/img/logo.jpeg" alt="Logo Sistem Pemesanan Bahan Ajar">
+        <div>
+        <h1 class="app-title">Sistem Pemesanan Bahan Ajar</h1>
+        <p class="app-subtitle">
+          Berisi stok bahan ajar, tracking DO, dan order baru.
+        </p>
+        </div>
+      </header>
+      
+      <!--  Untuk navigasi tab  -->
+      <nav class="tabs">
+        <button class="tab-btn" :class="{ active: activeTab === 'stok' }" @click="activeTab = 'stok'">Stok Bahan Ajar</button>
+        <button class="tab-btn" :class="{ active: activeTab === 'tracking' }" @click="activeTab = 'tracking'">Tracking DO</button>
+        <button class="tab-btn" :class="{ active: activeTab === 'order' }" @click="activeTab = 'order'">Order Baru</button>
+      </nav>
+
+
+      <!-- Komponen ditampilkan dengan v-if -->
+      <main class="page-grid">
+        <!-- v-if="activeTab === 'stok'" artinya komponen stok hanya muncul saat tab stok aktif -->
+        <ba-stock-table
+          v-if="activeTab === 'stok'"
+          :items="stockItems"
+          :upbjj-list="upbjjList"
+          :kategori-list="kategoriList"
+          @change="saveStockItems"
+        ></ba-stock-table>
+
+        <ba-do-tracking
+          v-if="activeTab === 'tracking'"
+          :tracking-items="trackingItems"
+          :packages="paketList"
+          :ekspedisi-list="ekspedisiList"
+          @change="saveTrackingItems"
+        ></ba-do-tracking>
+
+        <ba-order-form
+          v-if="activeTab === 'order'"
+          :order-items="orderItems"
+          :packages="paketList"
+          @change="saveOrderItems"
+        ></ba-order-form>
+      </main>
+    </div>
+  </div>
+
+  <!-- Menghubungkan vue.js, services dan component  -->
+  <script src="https://cdn.jsdelivr.net/npm/vue@2.7.16/dist/vue.js"></script>
+  <script src="./js/services/api.js"></script>
+  <script src="./js/components/status-badge.js"></script>
+  <script src="./js/components/app-modal.js"></script>
+  <script src="./js/components/stock-table.js"></script>
+  <script src="./js/components/do-tracking.js"></script>
+  <script src="./js/components/order-form.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>

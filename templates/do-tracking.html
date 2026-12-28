@@ -1,0 +1,176 @@
+<div class="split">
+  <div class="card">
+    <h2 class="card-title">Tracking Delivery Order (DO)</h2>
+
+    <div class="helper-box" style="margin-bottom:14px;">
+      <strong>Tips:</strong>
+      <span v-text="'Cari dengan DO atau NIM. Tekan Enter untuk cari, Esc untuk reset.'"></span>
+    </div>
+
+    <div class="row-actions" style="margin-bottom:14px;">
+      <input
+        v-model.trim="searchText"
+        type="text"
+        placeholder="Cari nomor DO atau NIM"
+        @keyup.enter="applySearch"
+        @keyup.esc="clearSearch"
+      >
+      <button type="button" class="btn btn-primary" @click="applySearch">Cari</button>
+      <button type="button" class="btn btn-light" @click="clearSearch">Clear</button>
+      <label style="display:flex; align-items:center; gap:8px; margin:0;">
+        <input type="checkbox" v-model="showTips" style="width:auto;">
+        <span class="small-muted">Tampilkan bantuan</span>
+      </label>
+    </div>
+
+    <div class="helper-box" v-show="showTips" style="margin-bottom:14px;">
+      Anda bisa menambahkan DO baru, lalu menambah progress perjalanan pengiriman dari halaman ini.
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>DO</th>
+            <th>NIM / Nama</th>
+            <th>Ekspedisi</th>
+            <th>Paket</th>
+            <th>Tanggal Kirim</th>
+            <th>Total Harga</th>
+            <th>Progress</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="item in filteredItems" :key="item.id">
+            <td><strong>{{ item.doNo }}</strong></td>
+            <td>
+              {{ item.nim }}<br>
+              <span class="small-muted">{{ item.nama }}</span>
+            </td>
+            <td>{{ item.ekspedisi }}</td>
+            <td>
+              <strong>{{ item.paketCode }}</strong><br>
+              <span class="small-muted">{{ item.paketNama }}</span>
+              <ul class="progress-list" style="margin-top:8px;">
+                <li v-for="(isi, idx) in item.paketIsi" :key="item.id + '-isi-' + idx">{{ isi }}</li>
+              </ul>
+            </td>
+            <td>{{ formatDate(item.tanggalKirim) }}</td>
+            <td>{{ formatCurrency(item.totalHarga) }}</td>
+            <td>
+              <button type="button" class="btn btn-light" @click="selectedId = item.id">
+                {{ item.progress.length }} status
+              </button>
+            </td>
+          </tr>
+          <tr v-if="filteredItems.length === 0">
+            <td colspan="7" class="muted-empty">Data DO tidak ditemukan.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div v-if="selectedTracking" class="card" style="margin-top:16px; background:#f8fbff;">
+      <h3 class="card-title" style="margin-bottom:6px;">Detail Progress {{ selectedTracking.doNo }}</h3>
+      <p class="small-muted">NIM {{ selectedTracking.nim }} • {{ selectedTracking.nama }}</p>
+      <ul class="progress-list">
+        <li v-for="(p, idx) in selectedTracking.progress" :key="selectedTracking.id + '-progress-' + idx">
+          <strong>{{ p.waktu }}</strong> — {{ p.keterangan }}
+        </li>
+      </ul>
+      <div class="row-actions" style="margin-top:12px;">
+        <button type="button" class="btn btn-light" @click="selectedId = null">Tutup detail</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 class="card-title">Tambah Delivery Order Baru</h2>
+
+    <form @submit.prevent="createDo">
+      <div class="stack">
+        <div>
+          <label>Nomor DO (otomatis)</label>
+          <input :value="nextDoNumber" type="text" disabled>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label>NIM</label>
+            <input v-model.trim="form.nim" type="text" placeholder="23123456" @keyup.enter="createDo">
+          </div>
+          <div>
+            <label>Nama</label>
+            <input v-model.trim="form.nama" type="text" placeholder="Nama mahasiswa" @keyup.enter="createDo">
+          </div>
+        </div>
+        <div>
+          <label>Ekspedisi</label>
+          <select v-model="form.ekspedisi">
+            <option value="">Pilih ekspedisi</option>
+            <option v-for="(item, idx) in ekspedisiList" :key="'exp-' + idx" :value="item">{{ item }}</option>
+          </select>
+        </div>
+        <div>
+          <label>Paket Bahan Ajar</label>
+          <select v-model="form.paketCode">
+            <option value="">Pilih paket</option>
+            <option v-for="(pkt, idx) in packages" :key="'pkt-' + idx" :value="pkt.kode">
+              {{ pkt.kode }} - {{ pkt.nama }}
+            </option>
+          </select>
+        </div>
+
+        <div class="helper-box" v-if="selectedPackage">
+          <strong>Detail paket:</strong>
+          <div>{{ selectedPackage.kode }} / {{ selectedPackage.nama }}</div>
+          <div>Harga: {{ formatCurrency(selectedPackage.harga) }}</div>
+          <div style="margin-top:8px;">
+            Isi paket:
+            <ul class="progress-list">
+              <li v-for="(isi, idx) in selectedPackage.isi" :key="'sel-isi-' + idx">{{ isi }}</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label>Tanggal Kirim</label>
+            <input v-model.trim="form.tanggalKirim" type="date">
+          </div>
+          <div>
+            <label>Total Harga</label>
+            <input :value="formatCurrency(selectedPackage ? selectedPackage.harga : 0)" type="text" disabled>
+          </div>
+        </div>
+
+        <div class="row-actions">
+          <button type="submit" class="btn btn-success">Simpan DO</button>
+          <button type="button" class="btn btn-light" @click="resetForm">Reset</button>
+        </div>
+
+        <p v-if="formError" style="color: var(--danger); font-weight:700; margin:0;">{{ formError }}</p>
+      </div>
+    </form>
+
+    <div style="margin-top:20px;">
+      <h3 class="card-title" style="margin-bottom:8px;">Tambah Progress Pengiriman</h3>
+      <div class="grid-2">
+        <div>
+          <label>Pilih DO</label>
+          <select v-model="progressForm.doId">
+            <option value="">Pilih data DO</option>
+            <option v-for="item in trackingItems" :key="'do-prog-' + item.id" :value="item.id">{{ item.doNo }} - {{ item.nama }}</option>
+          </select>
+        </div>
+        <div>
+          <label>Keterangan</label>
+          <input v-model.trim="progressForm.keterangan" type="text" placeholder="Contoh: Tiba di hub kota" @keyup.enter="addProgress">
+        </div>
+      </div>
+      <div class="row-actions" style="margin-top:12px;">
+        <button type="button" class="btn btn-primary" @click="addProgress">Tambah Progress</button>
+      </div>
+      <p v-if="progressError" style="color: var(--danger); font-weight:700; margin: 10px 0 0;">{{ progressError }}</p>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,188 @@
+<div class="split">
+  <div class="card">
+    <h2 class="card-title">Halaman Stok Bahan Ajar</h2>
+
+    <div class="helper-box" style="margin-bottom:14px;">
+      <strong>Ringkasan:</strong>
+      <span v-text="'Total data: ' + sortedItems.length"></span>
+      <span class="inline-chip" style="margin-left:8px;">Filter, sort, edit, create, delete</span>
+    </div>
+
+    <div class="filter-bar">
+      <div>
+        <label>Pencarian judul / kode</label>
+        <input v-model.trim="searchKeyword" type="text" placeholder="Cari misalnya: web, MKU101">
+      </div>
+
+      <div>
+        <label>UT-Daerah</label>
+        <select v-model="selectedUpbjj">
+          <option value="">Semua UT-Daerah</option>
+          <option v-for="(name, idx) in upbjjList" :key="'u-' + idx" :value="name">{{ name }}</option>
+        </select>
+      </div>
+
+      <div v-if="selectedUpbjj">
+        <label>Kategori Mata Kuliah</label>
+        <select v-model="selectedKategori">
+          <option value="">Semua Kategori</option>
+          <option v-for="(name, idx) in availableCategories" :key="'k-' + idx" :value="name">{{ name }}</option>
+        </select>
+      </div>
+
+      <div>
+        <label>Mode stok</label>
+        <select v-model="stockMode">
+          <option value="all">Semua</option>
+          <option value="warning">Menipis (qty &lt; safety)</option>
+          <option value="empty">Kosong (qty = 0)</option>
+          <option value="reorder">Re-order (qty &lt;= safety)</option>
+        </select>
+      </div>
+
+      <div>
+        <label>Sort</label>
+        <div class="row-actions">
+          <select v-model="sortKey">
+            <option value="judul">Judul</option>
+            <option value="qty">Stock</option>
+            <option value="harga">Harga</option>
+          </select>
+          <button type="button" class="btn btn-light" @click="toggleSortDir">
+            {{ sortDir === 'asc' ? 'ASC' : 'DESC' }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="row-actions" style="margin-top:14px;">
+      <button type="button" class="btn btn-primary" @click="showCreate = !showCreate">
+        {{ showCreate ? 'Tutup Form Baru' : 'Tambah Data Baru' }}
+      </button>
+      <button type="button" class="btn btn-light" @click="resetFilters">Reset Filter</button>
+    </div>
+
+    <div v-show="showCreate" class="card" style="margin-top:16px; background:#f8fbff;">
+      <h3 class="card-title" style="margin-bottom:10px;">{{ editMode ? 'Edit Data Bahan Ajar' : 'Tambah Data Bahan Ajar' }}</h3>
+
+      <form @submit.prevent="saveStock">
+        <div class="grid-3">
+          <div>
+            <label>Kode</label>
+            <input v-model.trim="form.kode" type="text" placeholder="MKU999" @keyup.enter="saveStock">
+          </div>
+          <div>
+            <label>Judul</label>
+            <input v-model.trim="form.judul" type="text" placeholder="Judul bahan ajar" @keyup.enter="saveStock">
+          </div>
+          <div>
+            <label>Kategori</label>
+            <select v-model="form.kategori">
+              <option value="">Pilih kategori</option>
+              <option v-for="(name, idx) in kategoriList" :key="'fc-' + idx" :value="name">{{ name }}</option>
+            </select>
+          </div>
+          <div>
+            <label>UT-Daerah</label>
+            <select v-model="form.upbjj">
+              <option value="">Pilih UT-Daerah</option>
+              <option v-for="(name, idx) in upbjjList" :key="'fu-' + idx" :value="name">{{ name }}</option>
+            </select>
+          </div>
+          <div>
+            <label>Lokasi Rak</label>
+            <input v-model.trim="form.lokasiRak" type="text" placeholder="Rak A1" @keyup.enter="saveStock">
+          </div>
+          <div>
+            <label>Harga</label>
+            <input v-model.number="form.harga" type="number" min="0" step="1000" placeholder="90000" @keyup.enter="saveStock">
+          </div>
+          <div>
+            <label>Qty</label>
+            <input v-model.number="form.qty" type="number" min="0" step="1" placeholder="10" @keyup.enter="saveStock">
+          </div>
+          <div>
+            <label>Safety</label>
+            <input v-model.number="form.safety" type="number" min="0" step="1" placeholder="5" @keyup.enter="saveStock">
+          </div>
+          <div>
+            <label>Catatan HTML</label>
+            <input v-model.trim="form.catatanHTML" type="text" placeholder="Boleh memakai tag HTML sederhana" @keyup.enter="saveStock">
+          </div>
+        </div>
+
+        <div class="row-actions" style="margin-top:14px;">
+          <button type="submit" class="btn btn-success">{{ editMode ? 'Simpan Perubahan' : 'Simpan Data' }}</button>
+          <button type="button" class="btn btn-light" @click="clearForm">Bersihkan Form</button>
+        </div>
+
+        <p class="small-muted" style="margin-top:10px;">
+          Tekan <strong>Enter</strong> pada input untuk menyimpan cepat.
+        </p>
+
+        <p v-if="formError" style="color: var(--danger); font-weight:700; margin: 10px 0 0;">
+          {{ formError }}
+        </p>
+      </form>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 class="card-title">Daftar Stok</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>No</th>
+            <th>Kode / Judul</th>
+            <th>Kategori</th>
+            <th>UT-Daerah</th>
+            <th>Rak</th>
+            <th>Harga</th>
+            <th>Qty</th>
+            <th>Safety</th>
+            <th>Status</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="(item, index) in sortedItems" :key="item.id">
+            <td>{{ index + 1 }}</td>
+            <td>
+              <strong>{{ item.kode }}</strong><br>
+              <span class="small-muted">{{ item.judul }}</span>
+            </td>
+            <td>{{ item.kategori }}</td>
+            <td>{{ item.upbjj }}</td>
+            <td>{{ item.lokasiRak }}</td>
+            <td>{{ formatCurrency(item.harga) }}</td>
+            <td>{{ item.qty }} buah</td>
+            <td>{{ item.safety }} buah</td>
+            <td>
+              <ba-status-badge :item="item"></ba-status-badge>
+            </td>
+            <td>
+              <div class="row-actions">
+                <button type="button" class="btn btn-warning" @click="startEdit(item)">Edit</button>
+                <button type="button" class="btn btn-danger" @click="askDelete(item)">Hapus</button>
+              </div>
+            </td>
+          </tr>
+          <tr v-if="sortedItems.length === 0">
+            <td colspan="10" class="muted-empty">Tidak ada data yang cocok dengan filter.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <ba-app-modal
+    :show="showDeleteModal"
+    title="Konfirmasi penghapusan"
+    :message="deleteTarget ? ('Yakin hapus ' + deleteTarget.kode + ' - ' + deleteTarget.judul + '?') : ''"
+    cancel-label="Batal"
+    confirm-label="Hapus"
+    @cancel="cancelDelete"
+    @confirm="confirmDelete"
+  ></ba-app-modal>
+</div>

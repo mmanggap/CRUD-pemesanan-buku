@@ -1,0 +1,10 @@
+<div v-if="show" class="modal-backdrop" @click.self="$emit('cancel')">
+  <div class="modal-card">
+    <h3 class="modal-title">{{ title }}</h3>
+    <p class="modal-message">{{ message }}</p>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-light" @click="$emit('cancel')">{{ cancelLabel }}</button>
+      <button type="button" class="btn btn-danger" @click="$emit('confirm')">{{ confirmLabel }}</button>
+    </div>
+  </div>
+</div>
